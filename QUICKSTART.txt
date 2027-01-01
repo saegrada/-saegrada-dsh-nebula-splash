@@ -1,0 +1,17 @@
+DSH Nebula Splash 3.0.0 | Windows x64
+
+请先完整解压到一个可以长期保留、当前用户可写的文件夹。
+
+1. 双击 Preview.cmd 可单独预览。拖动边框调整画幅，按空格重播，Esc 退出。
+2. 双击 HarnessBoot.exe 打开 DeepSeek Harness 并播放 5 秒动画。
+   单击画面或按 Esc 可跳过。客户端需位于默认安装目录
+   %LOCALAPPDATA%\Programs\DeepSeek Harness\DeepSeek Harness.exe
+3. 可选操作。双击 BootOptions.exe 并确认后，工具会备份并修改当前用户
+   桌面根目录和开始菜单中名为 DeepSeek Harness 的默认快捷方式。
+   仅处理直接指向上述客户端且不带参数的快捷方式。
+4. 恢复时再次运行同一目录中的 BootOptions.exe。确认还原后再移动或
+   删除本目录。请勿分享本地产生的 .lnk.bak 快捷方式备份。
+
+本工具为非官方社区项目。不会修改客户端安装文件、账户或聊天数据。
+程序未经代码签名。源码、构建步骤和项目说明见
+https://github.com/saegrada/-saegrada-dsh-nebula-splash

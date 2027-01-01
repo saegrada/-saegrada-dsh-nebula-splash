@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cs text
+*.ps1 text
+*.mp4 binary
+*.gif binary
+*.png binary
+*.zip binary
+*.exe binary
