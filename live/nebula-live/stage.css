@@ -1,0 +1,76 @@
+/* Only the main conversation is transparent. Dialogs, terminals, tool panes
+   and popovers retain their own surfaces. The canvas never receives input. */
+html[data-nebula] body { isolation:isolate; background:#000 !important }
+html[data-nebula] #root,
+html[data-nebula] #root :has([data-conversation-content][data-conversation-variant="main"]),
+html[data-nebula] #root [data-conversation-content][data-conversation-variant="main"] { background:transparent !important }
+html[data-nebula] #root [data-conversation-variant="main"] [data-home-whale] { display:none !important }
+html[data-nebula] #root [data-conversation-variant="main"][data-content-phase="hero"] [data-conversation-scroll] {
+  box-sizing:border-box;
+  padding-block-start:clamp(0px, calc(36vh - 128px), 190px);
+  justify-content:safe center !important;
+}
+html[data-nebula] #root [class*="_centerCol"]::before,
+html[data-nebula] #root [class*="_centerCol"]::after { display:none }
+#nebula-stage {
+  position:fixed; overflow:hidden; pointer-events:none; user-select:none;
+  background:#000; color:#fff; z-index:-1; contain:strict;
+  font:normal 12px/1.41 Consolas,"Courier New",monospace;
+}
+#nebula-stage * { position:absolute; box-sizing:border-box; margin:0; pointer-events:none }
+#nebula-stage :is(video,img,canvas,svg) { max-width:none; max-height:none; display:block }
+#nebula-stage .nb-grid {
+  inset:0;
+  background-image:radial-gradient(circle at center,#444 .6px,transparent .94px);
+  background-position:calc(50% - var(--g)/2) calc(50% - var(--g)/2);
+  background-size:var(--g) var(--g);
+}
+#nebula-stage .nb-grid::after {
+  content:''; position:absolute; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath stroke='%23555' stroke-width='1.25' d='M96 100H104M100 96V104'/%3E%3C/svg%3E");
+  background-position:calc(50% - 2.5 * var(--g)) calc(50% - 2.5 * var(--g));
+  background-size:calc(5 * var(--g)) calc(5 * var(--g));
+}
+#nebula-stage .nb-seal, #nebula-stage .nb-ticks, #nebula-stage .nb-title {
+  left:50%; top:50%; transform:translate(-50%,-50%);
+}
+#nebula-stage .nb-seal :is(video,img) { inset:0; width:100%; height:100% }
+#nebula-stage .nb-ticks { width:108.475%; height:108.475%; }
+#nebula-stage .nb-ticks svg { width:100%; height:100%; animation:nb-rotate 144s linear infinite }
+#nebula-stage .nb-hud, #nebula-stage .nb-log { inset:0; width:100%; height:100% }
+#nebula-stage .nb-tag { white-space:pre; color:#969696 }
+#nebula-stage .nb-tag.nb-e { text-align:right; color:#828282 }
+#nebula-stage .nb-tag.nb-foot { color:#828282 }
+#nebula-stage .nb-notch { border:0 solid #ccc }
+#nebula-stage .nb-notch::before {
+  content:''; display:block; position:absolute; top:8%; left:8%;
+  width:max(3px,7%); height:max(3px,7%); background:#ccc;
+}
+#nebula-stage .nb-title {
+  aspect-ratio:1440/236; height:auto;
+  transition:opacity .5s ease, top .55s cubic-bezier(.25,.72,.3,1);
+}
+#nebula-stage::after {
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+}
+#nebula-stage[data-paused] .nb-ticks svg { animation-play-state:paused }
+@keyframes nb-rotate { to {transform:rotate(360deg)} }
+/* Start with a real overlay so the title bar stays draggable. As the last
+   frame dissolves, hand the very same scene to the space behind the app. */
+html:is([data-nebula="boot"],[data-nebula="morph"]) #nebula-stage { z-index:2147483645 }
+#nebula-skip {
+  position:fixed; inset:var(--dsh-windows-titlebar-height,0px) 0 0; z-index:2147483646;
+  background:transparent; -webkit-app-region:no-drag; cursor:default;
+}
+html:is([data-nebula="morph"],[data-nebula="shell"]) #root [class*="_frame"] > :is([class*="_centerCol"],[class*="_sidebarCol"],[data-rightbar-col]),
+html:is([data-nebula="morph"],[data-nebula="shell"]) #root [data-composer-seat] {
+  opacity:0 !important; pointer-events:none !important;
+}
+html:is([data-nebula="reveal"],[data-nebula="compose"]) #root [class*="_frame"] > :is([class*="_centerCol"],[class*="_sidebarCol"],[data-rightbar-col]) {
+  animation:nb-open 520ms ease-out both;
+}
+html[data-nebula="reveal"] #root [data-composer-seat] { opacity:0 !important; pointer-events:none !important }
+html[data-nebula="compose"] #root [data-composer-seat] { animation:nb-compose 580ms cubic-bezier(.2,.75,.25,1) both }
+@keyframes nb-open { from {opacity:0} to {opacity:1} }
+@keyframes nb-compose { from {opacity:0; translate:0 12px} to {opacity:1; translate:0 0} }

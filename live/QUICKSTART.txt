@@ -1,0 +1,23 @@
+DSH Nebula Live 4.0.0  ·  Windows 桌面版
+非官方本地插件，已在 DeepSeek Harness 0.3.0-rc.2 的深色界面验证。
+
+先看效果
+解压后双击 preview.html。可调整窗口、收起侧栏、切换对话预览或重播开屏。预览界面使用模拟的输入框，文字只在本页显示，不会发送到 DSH。
+
+安装和升级
+1. 在 DSH 的「应用」菜单中选择「退出」。若曾用 3.0 启动器，请先还原快捷方式，或改用 DSH 原客户端打开，避免开屏播放两次。
+2. 在资源管理器地址栏输入 %USERPROFILE%\.dsh\profiles\desktop 并回车。请先备份 cordis.patch.yml。若尚未生成桌面配置，请先运行一次 DSH 并正常退出。
+3. 将解压后的整个 nebula-live 文件夹放在该目录的 plugins 目录中。确认文件路径为 plugins\nebula-live\index.js。升级已有插件时，请先备份原插件目录，再替换成新版。
+4. 用文本编辑器打开 cordis.patch.yml。如果配置中已有 nebula-live 条目，跳过本步。若文件已有顶层列表，在文件末尾另起一行添加以下三行。请保留原有配置并使用空格缩进。若文件只包含空列表 []，则将 [] 替换成以下内容。
+
+- insert:
+    - id: nebula-live
+      name: './plugins/nebula-live/index.js'
+
+5. 保存后启动 DSH。单击开屏或按 Esc 可以跳过。开屏转入对话区后，标语每 12 秒循环一次。最小化时暂停，恢复后不会重播开屏。
+
+停用
+完全退出 DSH 后，移除上面新增的配置段。若多个插件共用一个 insert 列表，只移除 nebula-live 的 id 和 name 两行，保留其他插件。保存后重新启动。若启动出现问题，请恢复安装前备份的配置。
+
+项目地址
+https://github.com/saegrada/-saegrada-dsh-nebula-splash

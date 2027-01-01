@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN" data-windows-titlebar>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek Harness · 动态背景预览</title>
+<style>
+:root{--dsh-windows-titlebar-height:44px;color-scheme:dark;background:#000;color:#edf4fc;font:14px "Segoe UI","Microsoft YaHei UI",sans-serif}
+*{box-sizing:border-box}body{margin:0}button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app_frame{display:grid;grid-template-rows:44px minmax(0,1fr);height:100dvh;overflow:hidden;grid-template-columns:var(--sidebar,0px) minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 18px;background:#080b10;border-bottom:1px solid #151c23;font-size:12px}
+header b{font-family:Consolas,monospace;letter-spacing:.13em;font-size:13px;margin-right:auto;color:#c5d0db}
+header button{border:none;background:transparent;border-radius:6px;color:#a8b7c6;padding:6px 10px;font-size:12px}
+header button:hover{background:#19212d;color:white}
+.app_sidebarCol{background:#0a0e14;overflow:hidden;white-space:nowrap;color:#8d9eae;font-size:13px}
+.app_sidebarCol div{padding:28px 22px}
+.app_sidebarCol strong{display:block;background:#131d28;color:#dbeefa;margin-top:22px;padding:11px 15px;border-radius:9px;font-weight:500}
+.app_centerCol,.app_mainPanel,.app_root,[data-conversation-content],[data-conversation-scroll]{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1}
+.app_centerCol,.app_root{background:#0d1623}
+[data-conversation-scroll]{justify-content:center;overflow:auto;scrollbar-width:thin}
+[data-composer-seat]{display:flex;flex-direction:column;padding:0 22px 32px;width:min(100%,816px);margin-inline:auto;flex:none}
+[data-composer-card]{background:linear-gradient(165deg,#0d1521f7,#070e18f7);border:1px solid #2a495e;border-radius:20px;box-shadow:0 12px 45px #0008;overflow:hidden;padding:19px 19px 12px}
+[data-composer-card]:focus-within{border-color:#63b8d8;box-shadow:0 0 26px #2799ee17}
+textarea{display:block;width:100%;height:62px;resize:none;background:none;outline:0;border:0;font-size:15px;line-height:1.65}
+textarea::placeholder{color:#8496ac}
+.app_headline{font-size:clamp(17px,2vw,24px);font-weight:550;text-align:center;letter-spacing:.02em;margin:0 0 28px}
+footer{display:flex;align-items:center;font-size:12px;color:#8096aa;gap:10px}
+footer button{margin-left:auto;background:#bce8ff;border-radius:50%;border:none;width:30px;height:30px;font-size:19px;color:#041826}
+footer button:disabled{opacity:.45;cursor:default}
+#history{display:none;max-width:800px;width:100%;margin-inline:auto;padding:40px 24px;flex:1}
+#history p{padding:13px 18px;background:#151e29;border-radius:17px;margin-left:auto;width:fit-content;max-width:88%;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}
+[data-content-phase=active] #history{display:block}
+[data-content-phase=active] .app_headline{display:none}
+[data-content-phase=active] [data-composer-seat]{position:sticky;bottom:0}
+@media(max-width:620px){header{padding:0 6px;gap:0}header b{font-size:0}header b::before{content:'DSH';font-size:13px;margin-left:8px}header button{padding:6px 7px}[data-composer-seat]{padding-inline:14px}#side{display:none}.app_frame{--sidebar:0px!important}}
+</style>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="root">
+<div class="app_frame">
+<header><b>DSH / LOCAL PREVIEW</b><button id="side">切换侧栏</button><button id="mode">对话预览</button><button onclick="location.reload()">重播开屏</button></header>
+<aside class="app_sidebarCol"><div>DeepSeek Harness<strong>本地预览</strong></div></aside>
+<main class="app_centerCol"><div class="app_mainPanel"><div class="app_root" data-phase="hero">
+<div data-conversation-content data-conversation-variant="main" data-content-phase="hero"><div data-conversation-scroll>
+<div id="history"></div>
+<div data-composer-seat><h1 class="app_headline">DeepSeek Harness</h1>
+<form data-composer-card><textarea rows="2" data-composer-input placeholder="输入文字，预览对话效果" aria-label="预览输入框"></textarea>
+<footer>仅在本页预览，内容不会发送<button aria-label="预览这条消息" disabled>↑</button></footer></form>
+</div></div></div></div></div></main></div></div>
+<script>
+const q=s=>document.querySelector(s), area=q('textarea'), box=q('[data-conversation-content]')
+let sidebar=false
+q('#side').onclick=()=>{sidebar=!sidebar;q('.app_frame').style.setProperty('--sidebar',sidebar?'min(26vw, 275px)':'0px')}
+function showChat(active){
+  box.dataset.contentPhase=q('.app_root').dataset.phase=active?'active':'hero'
+  q('#mode').textContent=active?'返回首页':'对话预览'
+}
+q('#mode').onclick=()=>showChat(box.dataset.contentPhase==='hero')
+area.oninput=()=>{q('footer button').disabled=!area.value.trim()}
+area.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();q('form').requestSubmit()}}
+q('form').onsubmit=e=>{
+  e.preventDefault()
+  if(!area.value.trim())return
+  let m=document.createElement('p');m.textContent=area.value;q('#history').append(m)
+  area.value='';area.oninput();showChat(true)
+  q('[data-conversation-scroll]').scrollTop=1e6
+}
+</script>
+<script>/*__JS__*/</script></body>
+</html>

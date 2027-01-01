@@ -1,79 +1,58 @@
 # DSH Nebula Splash
 
-给 Windows 版 DeepSeek Harness 加一段 5 秒的黑白雷达开屏动画。徽章、旋转刻度和两侧扫描线随窗口大小调整。拖动窗口边缘或最大化时，圆形徽章保持正圆，四角信息和进度条会重新排布。
+**Nebula Live 4.0.0** 把 5 秒的雷达开屏和 12 秒循环的对话背景接在一起。开屏结束后，徽章移到对话区中央并逐渐变暗，侧栏和主界面先显现，输入框随后淡入。
 
-**[下载 Windows x64 便携版](https://github.com/saegrada/-saegrada-dsh-nebula-splash/raw/refs/heads/main/downloads/DSH-Nebula-Splash-3.0.0-win-x64.zip)** · [观看 1080p 视频](assets/dsh_boot_1080p.mp4) · [从源码构建](#从源码构建)
+**[下载 4.0.0 插件与离线预览](https://github.com/saegrada/-saegrada-dsh-nebula-splash/raw/refs/heads/main/downloads/DSH-Nebula-Live-4.0.0.zip)** · [单独下载 HTML 预览](https://github.com/saegrada/-saegrada-dsh-nebula-splash/raw/refs/heads/main/live/preview.html) · [查看插件源码](live/nebula-live/) · [旧版 3.0.0](README-v3.md)
 
-![黑白 DSH 雷达开屏动画。九颗星依次点亮，环形刻度旋转，底部进度条走到 100%。](assets/preview.gif)
+![离线预览中，旋转星环和镂空字标在输入框上方，左侧显示模拟侧栏。](assets/nebula-live.png)
 
-## 快速使用
+*图中为离线预览。安装插件后使用 DSH 自带的侧栏、会话和输入框。*
 
-完整解压到一个当前用户可写、准备长期保留的文件夹。首次使用可以只打开预览。
+## 先看效果
 
-| 文件 | 用法 |
-| --- | --- |
-| `Preview.cmd` | 单独预览，无需安装 DSH。拖动边框改变画幅，单击画面或按空格重播，按 Esc 退出。 |
-| `HarnessBoot.exe` | 启动 DSH，找到主窗口后播放动画。单击画面或按 Esc 跳过，最小化会结束本次播放。 |
-| `BootOptions.exe` | 可选的快捷方式开关。确认后会备份并更新当前用户的默认快捷方式，再次运行可还原。 |
+解压后用浏览器打开 `preview.html`，可以收起侧栏、调整窗口、切换到对话预览或重播开屏。预览中的文字只在当前页面显示，刷新即清空。
 
-需要 64 位 Windows 和 .NET Framework 4.8。启动模式按以下默认路径查找客户端。
+- 徽章随实际对话区域等比缩放。更改窗口尺寸或收放侧栏时，循环继续播放。
+- 空白会话显示逐字亮起的标语和英文字幕。进入对话后，标语降低亮度，让消息更容易阅读。
+- 单击开屏或按 `Esc` 跳过。窗口最小化时暂停背景，恢复窗口时继续播放。
+- 动画中的频率、坐标和进度均为装饰。动效素材全部保存在本地。
+
+## 安装到 Windows 桌面版
+
+这是非官方社区插件。已在 DeepSeek Harness `0.3.0-rc.2` 的深色界面验证。其他版本的插件加载方式和窗口结构可能不同。
+
+1. 从 DSH 的「应用」菜单选择「退出」。从 3.0 升级时，请先还原旧启动器修改的快捷方式，或直接打开官方客户端，避免开屏重复播放。
+2. 在资源管理器地址栏打开 `%USERPROFILE%\.dsh\profiles\desktop`，备份 `cordis.patch.yml`。
+3. 把解压得到的 `nebula-live` 文件夹放入 `plugins`。检查 `plugins\nebula-live\index.js` 是否存在。
+4. 若已有 `nebula-live` 条目，保留一份即可。否则在 `cordis.patch.yml` 原有的顶层列表末尾追加下方配置，保留已有设置。若文件只包含空列表 `[]`，用这段内容替换它。
+5. 保存后重新启动 DSH。
+
+```yaml
+- insert:
+    - id: nebula-live
+      name: './plugins/nebula-live/index.js'
+```
+
+**停用**时先完全退出 DSH，再移除本次新增的配置段。如果多个插件共用同一个 `insert` 列表，请只移除 `nebula-live` 的两行。保存后重新打开客户端。
+
+## 开发与校验
+
+运行插件无需构建。修改 [动画逻辑](live/nebula-live/stage.js)、[样式](live/nebula-live/stage.css) 或 [打字时间表](live/nebula-live/timing.json) 后，可以在仓库根目录用 Node.js 重新生成离线预览。
+
+```powershell
+Set-Location live
+node build.mjs
+Start-Process .\preview.html
+```
+
+[美术脚本](art/) 使用 Windows 字体。需要重新生成字形、辉光、徽章和时间表时，在仓库根目录安装 `art/requirements.txt` 中的依赖，然后运行 `python art/live_assets.py`。运行 `python art/wallpaper.py` 可单独渲染循环壁纸。
+
+下载包 `DSH-Nebula-Live-4.0.0.zip` 的 SHA-256 校验值为
 
 ```text
-%LOCALAPPDATA%\Programs\DeepSeek Harness\DeepSeek Harness.exe
+625c415cf42cedc0026629904965f302c31508d02b6068b78560388add720d90
 ```
 
-快捷方式开关只处理桌面根目录和开始菜单程序目录中的 `DeepSeek Harness.lnk`，且该快捷方式须直接指向上述客户端、不带参数。使用自定义目录时，可以为 `HarnessBoot.exe` 单独创建一个快捷方式。
+## 旧版独立启动器
 
-**移动或删除便携版之前**，如果曾经启用开关，请先在原目录运行 `BootOptions.exe` 还原快捷方式。请保留它在本机产生的 `.lnk.bak` 备份，不要将备份分享给别人。
-
-## 播放方式
-
-- 启动器会等待主窗口最多 12 秒。未找到合适窗口时会放弃播放，客户端仍可继续启动。
-- 16∶9 画幅直接使用 1920 × 1080、30 fps 的原片。其他比例分开绘制雷达、读数、水平线和进度条，标题栏保持可操作。
-- 动画中的坐标、频率、版本号和加载进度均为画面元素，不读取真实位置或启动进度。
-- 直接打开原客户端或从托盘恢复时不会触发此启动器。项目无需改动 DSH 安装文件或用户配置。
-
-## 从源码构建
-
-在 Windows x64 上准备 .NET Framework 4.8 的 C# 编译器、PowerShell 和 Python 3.11 或更高版本。在仓库根目录运行以下命令。
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\build.ps1 -Python .\.venv\Scripts\python.exe -Test
-.\build\HarnessBoot.exe --preview
-```
-
-构建脚本通过 `tools/pack_frames.py` 将视频打包为 150 个可独立解码的灰度帧，再嵌入 WPF 程序。运行成品无需 Python。默认构建会检查全部帧能否解码。加上 `-Test` 会运行布局与窗口跟随测试，加上 `-Package` 会在 `downloads/` 生成便携包。
-
-| 路径 | 内容 |
-| --- | --- |
-| [src/Artwork.cs](src/Artwork.cs) | 自适应布局、雷达与侧边线条绘制 |
-| [src/ClientArea.cs](src/ClientArea.cs) | 客户端窗口识别、边界和 DPI 计算 |
-| [src/HarnessBoot.cs](src/HarnessBoot.cs) | 启动、预览、逐帧解码与淡出 |
-| [src/BootOptions.cs](src/BootOptions.cs) | 快捷方式备份与恢复 |
-| [src/LayoutTest.cs](src/LayoutTest.cs) | 尺寸扫描、离屏渲染和窗口跟随测试 |
-| [art/](art/) | 原始动画生成脚本和自绘字形 |
-
-### 重新绘制动画
-
-常规构建直接读取仓库中的 MP4。若要修改动画美术，可在具备脚本所用 Windows 字体的环境中运行以下命令。
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r art\requirements.txt
-.\.venv\Scripts\python.exe art\dsh_boot_anim.py
-```
-
-新素材会写到 `art/output/`。确认效果后可替换 `assets/dsh_boot_1080p.mp4` 和 `assets/preview.gif`，再重新构建。调整雷达或四角读数的位置时，请同步更新 `Artwork.cs` 中的裁切区域。
-
-## 版本与校验
-
-这是非官方社区项目。仓库内的 3.0.0 便携包未经代码签名，可以在 PowerShell 中核对下载文件的 SHA-256 值。
-
-```powershell
-Get-FileHash .\DSH-Nebula-Splash-3.0.0-win-x64.zip -Algorithm SHA256
-```
-
-```text
-8ECE1AFF864D500A91C528F5A087C5872535C0BA3ED3A6407C4CC45731310E9A
-```
+[3.0.0 便携版和构建说明](README-v3.md) 继续保留。根目录下的 `build.ps1`、`QUICKSTART.txt` 和 `src/` 对应该版本。只需开屏的用户可以单独使用旧版。
